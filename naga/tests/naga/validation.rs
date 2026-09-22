@@ -2200,3 +2200,65 @@ fn spv_longest_entry_point_name() {
 fn spv_entry_point_name_too_long() {
     write_spv_with_entry_point_name_len(LONGEST_SPV_ENTRY_POINT_NAME_LEN + 1);
 }
+
+/// IR that loads an `atomic<vec2<u32>>`, or a composite containing one, is
+/// rejected. No backend can lower such a load, and the WGSL front end never
+/// produces one.
+#[test]
+fn reject_load_of_atomic_vec2u32() {
+    for global_ty in ["atomic<vec2<u32>>", "Containing"] {
+        let source = format!(
+            "
+            enable atomic_vec2u_min_max;
+            struct Containing {{ x: u32, a: atomic<vec2<u32>> }}
+            @group(0) @binding(0)
+            var<storage, read_write> g: {global_ty};
+            @compute @workgroup_size(1)
+            fn main() {{
+                atomicStoreMax(&g{field}, vec2<u32>(1u, 0u));
+            }}",
+            field = if global_ty == "Containing" { ".a" } else { "" },
+        );
+        let mut module = naga::front::wgsl::parse_str(&source).unwrap();
+        let function = &mut module.entry_points[0].function;
+        let global = function
+            .expressions
+            .iter()
+            .find_map(|(handle, expr)| {
+                matches!(*expr, Expression::GlobalVariable(_)).then_some(handle)
+            })
+            .unwrap();
+        let ir::Statement::Atomic { value, .. } = *function
+            .body
+            .iter()
+            .find(|statement| matches!(statement, ir::Statement::Atomic { .. }))
+            .unwrap()
+        else {
+            unreachable!();
+        };
+        function.expressions[value] = Expression::Load { pointer: global };
+        for statement in function.body.iter_mut() {
+            if matches!(statement, ir::Statement::Atomic { .. }) {
+                *statement = ir::Statement::Return { value: None };
+            }
+        }
+
+        let error =
+            valid::Validator::new(ValidationFlags::all(), Capabilities::ATOMIC_VEC2U_MIN_MAX)
+                .validate(&module)
+                .unwrap_err();
+        assert!(
+            matches!(
+                error.as_inner(),
+                valid::ValidationError::EntryPoint {
+                    source: valid::EntryPointError::Function(valid::FunctionError::Expression {
+                        source: valid::ExpressionError::InvalidPointerType(_),
+                        ..
+                    }),
+                    ..
+                }
+            ),
+            "{global_ty}: {error:?}"
+        );
+    }
+}

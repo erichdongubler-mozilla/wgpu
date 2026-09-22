@@ -551,6 +551,11 @@ impl super::Validator {
             E::Load { pointer } => {
                 match resolver[pointer] {
                     Ti::Pointer { base, .. }
+                        if super::interface::contains_atomic_vector(base, &module.types) =>
+                    {
+                        return Err(ExpressionError::InvalidPointerType(pointer));
+                    }
+                    Ti::Pointer { base, .. }
                         if self.types[base.index()]
                             .flags
                             .contains(TypeFlags::SIZED | TypeFlags::DATA) => {}
