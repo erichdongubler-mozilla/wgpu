@@ -1804,6 +1804,35 @@ fn float16_in_atomic() {
 }
 
 #[test]
+fn invalid_atomic_type() {
+    check(
+        "enable atomic_vec2u_min_max; var<storage, read_write> a: atomic<vec3<u32>>;",
+        r###"error: `vec3<u32>` cannot be used as an atomic type
+  ┌─ wgsl:1:65
+  │
+1 │ enable atomic_vec2u_min_max; var<storage, read_write> a: atomic<vec3<u32>>;
+  │                                                                 ^^^^^^^^^ invalid atomic type
+  │
+  = note: the type of an atomic must be a scalar, or `vec2<u32>` with `enable atomic_vec2u_min_max;`
+
+"###,
+    );
+
+    check(
+        "var<storage, read_write> a: atomic<array<u32, 2>>;",
+        r###"error: `array<u32, 2>` cannot be used as an atomic type
+  ┌─ wgsl:1:36
+  │
+1 │ var<storage, read_write> a: atomic<array<u32, 2>>;
+  │                                    ^^^^^^^^^^^^^ invalid atomic type
+  │
+  = note: the type of an atomic must be a scalar, or `vec2<u32>` with `enable atomic_vec2u_min_max;`
+
+"###,
+    );
+}
+
+#[test]
 fn invalid_arrays() {
     check_validation! {
         "alias Bad = array<array<f32>, 4>;",

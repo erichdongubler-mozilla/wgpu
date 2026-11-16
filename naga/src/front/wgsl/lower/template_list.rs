@@ -116,7 +116,7 @@ impl<'iter, 'source> TemplateListIter<'iter, 'source> {
                     .require(ImplementedEnableExtension::AtomicVec2UMinMax, span)?;
                 Ok(ir::TypeInner::AtomicVec2U32)
             }
-            _ => Err(Box::new(Error::UnknownScalarType(span))),
+            _ => Err(Box::new(Error::InvalidAtomicType(span))),
         }
     }
 

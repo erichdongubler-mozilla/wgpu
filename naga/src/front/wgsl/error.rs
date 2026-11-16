@@ -394,6 +394,8 @@ pub(crate) enum Error<'a> {
 
     InvalidAddrOfOperand(Span),
     InvalidAtomicPointer(Span),
+    /// The type parameter of `atomic<T>` is neither a scalar nor `vec2<u32>`.
+    InvalidAtomicType(Span),
     /// An `atomic<vec2<u32>>` was passed to a built-in that doesn't accept one,
     /// or vice versa.
     MismatchedAtomicVectorPointer {
@@ -1100,6 +1102,13 @@ impl<'a> Error<'a> {
                 message: format!("unknown scalar type: `{}`", &source[*bad_span]).into(),
                 labels: vec![(*bad_span, "unknown scalar type".into())],
                 notes: vec!["Valid scalar types are f32, f64, i32, u32, bool".into()],
+            },
+            Error::InvalidAtomicType(bad_span) => ParseError {
+                message: format!("`{}` cannot be used as an atomic type", &source[*bad_span]).into(),
+                labels: vec![(*bad_span, "invalid atomic type".into())],
+                notes: vec![
+                    "the type of an atomic must be a scalar, or `vec2<u32>` with `enable atomic_vec2u_min_max;`".into(),
+                ],
             },
             Error::BadTypeCast {
                 span,
