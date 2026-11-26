@@ -235,10 +235,7 @@ bitflags::bitflags! {
         /// [`TypeInner::AtomicVec2U32`]: crate::TypeInner::AtomicVec2U32
         /// [`Storage`]: crate::AddressSpace::Storage
         const ATOMIC_VEC2U_MIN_MAX = 1 << 46;
-        /// Support for atomic operations on [`TypeInner::AtomicVec2U32`] values in
-        /// the vertex stage.
-        ///
-        /// [`TypeInner::AtomicVec2U32`]: crate::TypeInner::AtomicVec2U32
+        /// Support for atomic operations in the vertex stage.
         const VERTEX_ATOMICS = 1 << 47;
     }
 }

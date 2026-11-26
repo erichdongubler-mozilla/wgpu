@@ -1804,6 +1804,50 @@ fn float16_in_atomic() {
 }
 
 #[test]
+fn atomics_in_vertex_stage() {
+    check_validation! {
+        "@group(0) @binding(0) var<storage, read_write> a: atomic<u32>;
+        @vertex fn main() -> @builtin(position) vec4<f32> {
+            atomicAdd(&a, 1u);
+            return vec4<f32>();
+        }",
+        "@group(0) @binding(0) var<storage, read_write> a: atomic<u32>;
+        @vertex fn main() -> @builtin(position) vec4<f32> {
+            return vec4<f32>(f32(atomicLoad(&a)));
+        }",
+        "@group(0) @binding(0) var<storage, read_write> a: atomic<u32>;
+        @vertex fn main() -> @builtin(position) vec4<f32> {
+            atomicStore(&a, 1u);
+            return vec4<f32>();
+        }":
+        Err(naga::valid::ValidationError::EntryPoint {
+            stage: naga::ShaderStage::Vertex,
+            source: naga::valid::EntryPointError::ForbiddenStageOperations,
+            ..
+        })
+    }
+
+    check_validation! {
+        "@group(0) @binding(0) var<storage, read_write> a: atomic<u32>;
+        @vertex fn main() -> @builtin(position) vec4<f32> {
+            atomicAdd(&a, 1u);
+            return vec4<f32>();
+        }",
+        "@group(0) @binding(0) var<storage, read_write> a: atomic<u32>;
+        @vertex fn main() -> @builtin(position) vec4<f32> {
+            return vec4<f32>(f32(atomicLoad(&a)));
+        }",
+        "@group(0) @binding(0) var<storage, read_write> a: atomic<u32>;
+        @vertex fn main() -> @builtin(position) vec4<f32> {
+            atomicStore(&a, 1u);
+            return vec4<f32>();
+        }":
+        Ok(_),
+        naga::valid::Capabilities::VERTEX_ATOMICS
+    }
+}
+
+#[test]
 fn atomic_vec2u_min_max_in_vertex_stage() {
     check_validation! {
         "

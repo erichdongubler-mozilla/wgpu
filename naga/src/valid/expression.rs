@@ -565,7 +565,19 @@ impl super::Validator {
                         return Err(ExpressionError::InvalidPointerType(pointer));
                     }
                 }
-                ShaderStages::all()
+                let is_atomic = matches!(
+                    resolver[pointer],
+                    Ti::Pointer { base, .. } if matches!(module.types[base].inner, Ti::Atomic(_))
+                );
+                if is_atomic
+                    && !self
+                        .capabilities
+                        .contains(super::Capabilities::VERTEX_ATOMICS)
+                {
+                    ShaderStages::all() - ShaderStages::VERTEX
+                } else {
+                    ShaderStages::all()
+                }
             }
             E::ImageSample {
                 image,

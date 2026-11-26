@@ -1181,6 +1181,13 @@ impl super::Validator {
                     let pointer_base_ty = pointer_base_tr
                         .as_ref()
                         .map(|ty| ty.inner_with(context.types));
+                    if matches!(pointer_base_ty, Some(&Ti::Atomic(_)))
+                        && !self
+                            .capabilities
+                            .contains(super::Capabilities::VERTEX_ATOMICS)
+                    {
+                        stages.remove(super::ShaderStages::VERTEX);
+                    }
                     let good = if let Some(&Ti::Atomic(ref scalar)) = pointer_base_ty {
                         // The Naga IR allows storing a scalar to an atomic.
                         *value_ty == Ti::Scalar(*scalar)
@@ -1372,15 +1379,7 @@ impl super::Validator {
                         .capabilities
                         .contains(super::Capabilities::VERTEX_ATOMICS)
                     {
-                        let pointer_ty =
-                            context.resolve_type_inner(pointer, &self.valid_expression_set)?;
-                        if matches!(
-                            *pointer_ty,
-                            Ti::Pointer { base, .. }
-                                if context.types[base].inner == Ti::AtomicVec2U32
-                        ) {
-                            stages.remove(super::ShaderStages::VERTEX);
-                        }
+                        stages.remove(super::ShaderStages::VERTEX);
                     }
                 }
                 S::ImageAtomic {
