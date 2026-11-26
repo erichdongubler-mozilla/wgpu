@@ -1368,6 +1368,20 @@ impl super::Validator {
                     result,
                 } => {
                     self.validate_atomic(pointer, fun, value, result, span, context)?;
+                    if !self
+                        .capabilities
+                        .contains(super::Capabilities::VERTEX_ATOMICS)
+                    {
+                        let pointer_ty =
+                            context.resolve_type_inner(pointer, &self.valid_expression_set)?;
+                        if matches!(
+                            *pointer_ty,
+                            Ti::Pointer { base, .. }
+                                if context.types[base].inner == Ti::AtomicVec2U32
+                        ) {
+                            stages.remove(super::ShaderStages::VERTEX);
+                        }
+                    }
                 }
                 S::ImageAtomic {
                     image,

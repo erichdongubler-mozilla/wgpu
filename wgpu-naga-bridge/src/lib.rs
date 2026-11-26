@@ -140,6 +140,10 @@ pub fn features_to_naga_capabilities(
         features.contains(wgt::Features::SUBGROUP_VERTEX),
     );
     caps.set(
+        Caps::VERTEX_ATOMICS,
+        features.contains(wgt::Features::VERTEX_WRITABLE_STORAGE),
+    );
+    caps.set(
         Caps::RAY_HIT_VERTEX_POSITION,
         features.intersects(wgt::Features::EXPERIMENTAL_RAY_HIT_VERTEX_RETURN),
     );

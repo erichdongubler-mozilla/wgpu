@@ -1804,6 +1804,61 @@ fn float16_in_atomic() {
 }
 
 #[test]
+fn atomic_vec2u_min_max_in_vertex_stage() {
+    check_validation! {
+        "
+            enable atomic_vec2u_min_max;
+            @group(0) @binding(0)
+            var<storage, read_write> a: atomic<vec2<u32>>;
+
+            @vertex
+            fn main() -> @builtin(position) vec4<f32> {
+                atomicStoreMax(&a, vec2<u32>(1u, 0u));
+                return vec4<f32>();
+            }
+        ":
+        Err(naga::valid::ValidationError::EntryPoint {
+            stage: naga::ShaderStage::Vertex,
+            source: naga::valid::EntryPointError::ForbiddenStageOperations,
+            ..
+        }),
+        naga::valid::Capabilities::ATOMIC_VEC2U_MIN_MAX
+    }
+
+    check_validation! {
+        "
+            enable atomic_vec2u_min_max;
+            @group(0) @binding(0)
+            var<storage, read_write> a: atomic<vec2<u32>>;
+
+            @vertex
+            fn main() -> @builtin(position) vec4<f32> {
+                atomicStoreMax(&a, vec2<u32>(1u, 0u));
+                return vec4<f32>();
+            }
+        ":
+        Ok(_),
+        naga::valid::Capabilities::ATOMIC_VEC2U_MIN_MAX
+            | naga::valid::Capabilities::VERTEX_ATOMICS
+    }
+
+    check_validation! {
+        "
+            enable atomic_vec2u_min_max;
+            @group(0) @binding(0)
+            var<storage, read_write> a: atomic<vec2<u32>>;
+
+            @fragment
+            fn main() {
+                atomicStoreMax(&a, vec2<u32>(1u, 0u));
+            }
+        ":
+        Ok(_),
+        naga::valid::Capabilities::ATOMIC_VEC2U_MIN_MAX
+    }
+}
+
+#[test]
 fn invalid_atomic_type() {
     check(
         "enable atomic_vec2u_min_max; var<storage, read_write> a: atomic<vec3<u32>>;",

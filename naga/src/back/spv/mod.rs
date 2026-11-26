@@ -1203,6 +1203,7 @@ pub fn supported_capabilities() -> crate::valid::Capabilities {
         | Caps::SUBGROUP_BARRIER
         | Caps::SUBGROUP_VERTEX_STAGE
         | Caps::SHADER_INT64_ATOMIC_MIN_MAX
+        | Caps::VERTEX_ATOMICS
         | Caps::SHADER_INT64_ATOMIC_ALL_OPS
         | Caps::SHADER_FLOAT32_ATOMIC
         | Caps::TEXTURE_ATOMIC

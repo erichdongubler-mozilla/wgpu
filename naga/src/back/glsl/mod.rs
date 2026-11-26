@@ -494,6 +494,7 @@ pub fn supported_capabilities() -> valid::Capabilities {
         | Caps::CUBE_ARRAY_TEXTURES
         | Caps::SHADER_INT64
         | Caps::SHADER_INT64_ATOMIC_ALL_OPS
+        | Caps::VERTEX_ATOMICS
         | Caps::TEXTURE_ATOMIC
         | Caps::TEXTURE_INT64_ATOMIC
         | Caps::SUBGROUP
