@@ -76,6 +76,7 @@ mod scissor_tests;
 mod shader;
 mod shader_barycentric;
 mod shader_primitive_index;
+mod shader_runtime_checks;
 mod shader_view_format;
 mod subgroup_ballot_find_bit;
 mod subgroup_operations;
@@ -173,6 +174,7 @@ fn all_tests() -> Vec<wgpu_test::GpuTestInitializer> {
     samplers::all_tests(&mut tests);
     scissor_tests::all_tests(&mut tests);
     shader_primitive_index::all_tests(&mut tests);
+    shader_runtime_checks::all_tests(&mut tests);
     shader_barycentric::all_tests(&mut tests);
     shader_view_format::all_tests(&mut tests);
     shader::all_tests(&mut tests);
