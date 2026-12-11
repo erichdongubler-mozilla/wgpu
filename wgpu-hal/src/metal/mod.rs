@@ -27,6 +27,8 @@ mod device;
 mod icb;
 mod icb_probe;
 mod library_from_metallib;
+#[cfg(all(test, target_os = "macos"))]
+mod math_mode_probe;
 mod surface;
 mod time;
 
