@@ -1,0 +1,27 @@
+name: math-mode-probe
+
+on:
+  push:
+    branches: [math-mode-probe]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Environment
+        run: |
+          sw_vers
+          system_profiler SPDisplaysDataType | head -30 || true
+          rustup update stable --no-self-update
+          cargo -V
+      - name: Probe
+        continue-on-error: true
+        run: cargo test --locked -p wgpu-hal --lib --features metal math_mode_probe -- --nocapture 2>&1 | grep -E 'PROBE|error|warning: unused' || true
+      - name: Real test
+        continue-on-error: true
+        run: cargo test --locked -p wgpu-test --test wgpu-gpu -- float32_atomic --nocapture 2>&1 | grep -v -E '^\s+[0-9]+:|^\s+at ' | tail -80
